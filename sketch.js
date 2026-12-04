@@ -1,5 +1,5 @@
 const r = require('raylib');
-
+const interpolationCount = 700;
 
 
 const setup = () => {
@@ -40,10 +40,9 @@ const setup = () => {
     };
 
     const previewColors = {
-        startSwatchColor: { r: 248, g: 158, b: 198, a: 255 },
-        endSwatchColor: { r: 248, g: 158, b: 198, a: 255 }
+        startSwatchColor: r.WHITE,
+        endSwatchColor: r.WHITE
     };
-
 
     r.SetTraceLogLevel(r.LOG_NONE);
     r.SetTargetFPS(screen.FPS);
@@ -107,8 +106,31 @@ const update = (world) => {
             };
         }
     }
+    for (let i = 1; i <= interpolationCount; i++) {
+        const amount = i / interpolationCount;
+        r.DrawRectangle((i * 1) + 50, 400, 1, 200, getColour(world.previewColors, amount));
+    }
+
 
 };
+const lerp = (start, end, amount) => {
+    return (start + (end - start) * amount);
+};
+const getColour = (colours, amount) => {
+
+    const firstColor = colours['startSwatchColor'];
+    const secondColor = colours['endSwatchColor'];
+    const result = {
+        r: lerp(firstColor.r, secondColor.r, amount),
+        g: lerp(firstColor.g, secondColor.g, amount),
+        b: lerp(firstColor.b, secondColor.b, amount),
+        a: 255,
+    };
+    return result;
+
+
+};
+
 const tearDown = () => {
     return r.CloseWindow();
 };
