@@ -3,6 +3,19 @@ const r = require('raylib');
 
 
 const setup = () => {
+
+    let x = 0;
+    let gap = 20;
+    const swatches = [];
+    const selectedPreview = 0;
+    const COLORS = [r.RED, r.BLUE, r.GREEN, r.YELLOW, r.PINK, r.PURPLE, r.ORANGE, r.WHITE, r.BLACK];
+    const selectedColor = r.RED;
+
+    for (let i = 1; i <= COLORS.length; i++) {
+        swatches.push({ x: x + gap, y: 300, color: COLORS[i - 1], borderColor: r.GRAY });
+        x = i * (65 + gap);
+    }
+
     const screen = {
         WIDTH: 800,
         HEIGHT: 700,
@@ -31,45 +44,69 @@ const setup = () => {
         endSwatchColor: { r: 248, g: 158, b: 198, a: 255 }
     };
 
-    const COLORS = [r.RED, r.BLUE, r.GREEN, r.YELLOW, r.PINK, r.PURPLE, r.ORANGE, r.WHITE, r.BLACK];
 
     r.SetTraceLogLevel(r.LOG_NONE);
     r.SetTargetFPS(screen.FPS);
     r.SetConfigFlags(r.FLAG_WINDOW_HIGHDPI);
     r.InitWindow(screen.WIDTH, screen.HEIGHT, "Gradient Tool");
-    return { screen, colorPreviewRectSize, previewColors, COLORS };
+    return { screen, colorPreviewRectSize, previewColors, COLORS, swatches, selectedColor };
 };
 
 const running = () => {
     return !r.WindowShouldClose();
 };
 
-const drawPalleteSwatches = ({ x, y, color }) => {
+const drawPalleteSwatches = ({ x, y, color, borderColor }) => {
     r.DrawRectangleRounded({ x, y, width: 65, height: 65 }, 0.2, 100, color);
-    r.DrawRectangleRoundedLines({ x, y, width: 65, height: 65 }, 0.2, 100, 2, r.GRAY);
+    r.DrawRectangleRoundedLines({ x, y, width: 65, height: 65 }, 0.2, 100, 2, borderColor);
 };
 
+
 const draw = (world) => {
-    let x = 0;
-    const gap = 20;
     const colorToPreview = world.previewColors;
 
     r.ClearBackground(world.screen.bg);
+
+    for (const swatch of world.swatches) {
+        drawPalleteSwatches(swatch);
+    }
+
     r.DrawRectangleRounded(world.colorPreviewRectSize.startSwatch, 0.2, 150, colorToPreview.startSwatchColor);
     r.DrawRectangleRounded(world.colorPreviewRectSize.endSwatch, 0.2, 150, colorToPreview.endSwatchColor);
-
-    for (let i = 1; i <= world.COLORS.length; i++) {
-        drawPalleteSwatches({ x: x + gap, y: 300, color: world.COLORS[i - 1] });
-        x = i * (65 + gap);
-    }
-    x = 0;
     r.EndDrawing();
 };
 
-const update = () => {
+const update = (world) => {
 
-    const mousePositon = r.GetMousePosition();
+    if (r.IsMouseButtonPressed(r.MOUSE_BUTTON_LEFT)) {
+        const mousePositon = r.GetMousePosition();
+        const previewColorsKeys = Object.keys(world.previewColors);
 
+        world.swatches.forEach(element => {
+            if (r.CheckCollisionPointRec(mousePositon, { x: element.x, y: element.y, width: 65, height: 65 })) {
+                world.selectedColor = element.color;
+                world.previewColors[previewColorsKeys[world.selectedPreview]] = world.selectedColor;
+                element.borderColor = r.WHITE;
+            }
+        });
+    }
+
+    if (r.IsMouseButtonPressed(r.MOUSE_BUTTON_LEFT)) {
+        const mousePositon = r.GetMousePosition();
+        const previewKeys = Object.keys(world.colorPreviewRectSize);
+
+        world.swatches.forEach(element => {
+            if (r.CheckCollisionPointRec(mousePositon, { x: element.x, y: element.y, width: 65, height: 65 })) {
+                element.borderColor = r.WHITE;
+            }
+        });
+
+        for (let i = 0; i < previewKeys.length; i++) {
+            if (r.CheckCollisionPointRec(mousePositon, world.colorPreviewRectSize[previewKeys[i]])) {
+                world.selectedPreview = i;
+            };
+        }
+    }
 
 };
 const tearDown = () => {
