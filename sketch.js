@@ -1,5 +1,5 @@
 const r = require("raylib");
-const { swatch, previewOne, previewTwo } = require("./constants");
+const { swatch, previewOne, previewTwo, exportButton } = require("./constants");
 const { getGradientTexture } = require("./createPng");
 
 const interpolationCount = 700;
@@ -44,14 +44,14 @@ const setup = () => {
 
     const colorPreviewRectSize = {
         startSwatch: {
-            x: 50,
+            x: 70,
             y: 100,
             width: 300,
             height: 150,
         },
 
         endSwatch: {
-            x: 400,
+            x: 430,
             y: 100,
             width: 300,
             height: 150,
@@ -60,7 +60,7 @@ const setup = () => {
 
     const previewColors = {
         startSwatchColor: r.WHITE,
-        endSwatchColor: r.WHITE,
+        endSwatchColor: r.PURPLE,
     };
 
     r.SetTraceLogLevel(r.LOG_NONE);
@@ -153,6 +153,9 @@ const draw = (world) => {
         );
     }
 
+    r.DrawRectangleRounded(exportButton, 2, 100, r.BLUE);
+    r.DrawText("Export", 352, 635, 20, r.WHITE);
+
     for (let i = 0; i < world.swatches.length; i++) {
         if (world.selectedSwatch) {
             if (world.swatches[i].id === world.selectedSwatch.id) continue;
@@ -163,6 +166,8 @@ const draw = (world) => {
 
     r.EndDrawing();
 };
+
+
 
 const update = (world) => {
     const mousePositon = r.GetMousePosition();
@@ -215,7 +220,6 @@ const update = (world) => {
                 world.selectedPreview = i;
             }
         }
-
     }
 
     for (let i = 1; i <= interpolationCount; i++) {
@@ -232,14 +236,14 @@ const update = (world) => {
     const target = getGradientTexture(world.gradientLines);
     r.DrawTexture(target.texture, 0, 400, r.WHITE);
 
+    if (r.IsMouseButtonPressed(r.MOUSE_BUTTON_LEFT)) {
+        if (r.CheckCollisionPointRec(mousePositon, exportButton)) {
+            const image = r.LoadImageFromTexture(target.texture);
+            r.ExportImage(image, "gradient.png");
+            r.UnloadImage(image);
 
-    if (r.IsKeyPressed(r.KEY_R)) {
-        const image = r.LoadImageFromTexture(target.texture);
-        r.ExportImage(image, "hello.png");
-        r.UnloadImage(image);
-        console.log('exported');
+        }
     }
-
 
     world.gradientLines.forEach((element) => {
         if (
@@ -292,6 +296,8 @@ const getColour = (colours, amount) => {
     };
     return result;
 };
+
+
 
 const tearDown = () => {
     return r.CloseWindow();

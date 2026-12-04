@@ -21,8 +21,16 @@ const previewTwo = {
     segments: 150,
 };
 
+const exportButton = {
+    x: 320,
+    y: 620,
+    width: 130,
+    height: 50,
+};
+
 module.exports = {
     swatch,
     previewOne,
-    previewTwo
+    previewTwo,
+    exportButton,
 };
