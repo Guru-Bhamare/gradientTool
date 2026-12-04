@@ -1,19 +1,21 @@
 const r = require('raylib');
+const { swatch } = require('./constants');
+
 const interpolationCount = 700;
 
 
 const setup = () => {
 
-    let x = 0;
-    let gap = 20;
     const swatches = [];
     const selectedPreview = 0;
+    const gradientLines = [];
+
     const COLORS = [r.RED, r.BLUE, r.GREEN, r.YELLOW, r.PINK, r.PURPLE, r.ORANGE, r.WHITE, r.BLACK];
     const selectedColor = r.RED;
 
-    for (let i = 1; i <= COLORS.length; i++) {
-        swatches.push({ x: x + gap, y: 300, color: COLORS[i - 1], borderColor: r.GRAY });
-        x = i * (65 + gap);
+    for (let idx = 1; idx <= COLORS.length; idx++) {
+        swatches.push({ x: swatch.x + swatch.gap, y: swatch.y, color: COLORS[idx - 1], borderColor: r.GRAY });
+        swatch.x = idx * (swatch.width + swatch.gap);
     }
 
     const screen = {
@@ -48,7 +50,7 @@ const setup = () => {
     r.SetTargetFPS(screen.FPS);
     r.SetConfigFlags(r.FLAG_WINDOW_HIGHDPI);
     r.InitWindow(screen.WIDTH, screen.HEIGHT, "Gradient Tool");
-    return { screen, colorPreviewRectSize, previewColors, COLORS, swatches, selectedColor };
+    return { screen, colorPreviewRectSize, previewColors, COLORS, swatches, selectedColor, gradientLines };
 };
 
 const running = () => {
@@ -76,6 +78,7 @@ const draw = (world) => {
 };
 
 const update = (world) => {
+    const mousePositon = r.GetMousePosition();
 
     if (r.IsMouseButtonPressed(r.MOUSE_BUTTON_LEFT)) {
         const mousePositon = r.GetMousePosition();
@@ -91,7 +94,6 @@ const update = (world) => {
     }
 
     if (r.IsMouseButtonPressed(r.MOUSE_BUTTON_LEFT)) {
-        const mousePositon = r.GetMousePosition();
         const previewKeys = Object.keys(world.colorPreviewRectSize);
 
         world.swatches.forEach(element => {
@@ -108,22 +110,41 @@ const update = (world) => {
     }
     for (let i = 1; i <= interpolationCount; i++) {
         const amount = i / interpolationCount;
-        r.DrawRectangle((i * 1) + 50, 400, 1, 200, getColour(world.previewColors, amount));
+        world.gradientLines.push({ x: (i * 1) + 50, y: 400, width: 1, height: 200, color: getColour(world.previewColors, amount) });
     }
 
+    for (const element of world.gradientLines) {
+        r.DrawRectangle(element.x, element.y, element.width, element.height, element.color);
+    }
 
+    world.gradientLines.forEach(element => {
+        if (r.CheckCollisionPointRec(mousePositon, { x: element.x, y: element.y, width: element.width, height: element.height })) {
+            r.DrawRectangle(element.x, 400, 5, 200, r.WHITE);
+            r.DrawText((element.color.r + ' ' + element.color.g + ' ' + element.color.b), mousePositon.x + 30, mousePositon.y, 3, r.BLACK);
+
+            if (r.IsMouseButtonPressed(r.MOUSE_BUTTON_LEFT)) {
+                r.SetClipboardText(element.color.r + ' ' + element.color.g + ' ' + element.color.b);
+            }
+        }
+    });
+
+    world.gradientLines = [];
 };
 const lerp = (start, end, amount) => {
     return (start + (end - start) * amount);
 };
-const getColour = (colours, amount) => {
 
+const round = (n) => {
+    return Math.round(n);
+};
+
+const getColour = (colours, amount) => {
     const firstColor = colours['startSwatchColor'];
     const secondColor = colours['endSwatchColor'];
     const result = {
-        r: lerp(firstColor.r, secondColor.r, amount),
-        g: lerp(firstColor.g, secondColor.g, amount),
-        b: lerp(firstColor.b, secondColor.b, amount),
+        r: round(lerp(firstColor.r, secondColor.r, amount)),
+        g: round(lerp(firstColor.g, secondColor.g, amount)),
+        b: round(lerp(firstColor.b, secondColor.b, amount)),
         a: 255,
     };
     return result;
