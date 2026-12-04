@@ -8,8 +8,21 @@ const swatch = {
     gap: 20,
     roundness: 0.2,
     segments: 100,
+    borderThickness: 2,
+};
+
+const previewOne = {
+    roundness: 0.2,
+    segments: 150,
+};
+
+const previewTwo = {
+    roundness: 0.2,
+    segments: 150,
 };
 
 module.exports = {
     swatch,
+    previewOne,
+    previewTwo
 };
