@@ -6,6 +6,8 @@ const swatch = {
     width: 65,
     height: 65,
     gap: 20,
+    roundness: 0.2,
+    segments: 100,
 };
 
 module.exports = {

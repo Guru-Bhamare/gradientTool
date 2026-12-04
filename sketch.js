@@ -14,7 +14,15 @@ const setup = () => {
     const selectedColor = r.RED;
 
     for (let idx = 1; idx <= COLORS.length; idx++) {
-        swatches.push({ x: swatch.x + swatch.gap, y: swatch.y, color: COLORS[idx - 1], borderColor: r.GRAY });
+
+        swatches.push(
+            {
+                x: swatch.x + swatch.gap,
+                y: swatch.y,
+                color: COLORS[idx - 1],
+                borderColor: r.GRAY
+            });
+
         swatch.x = idx * (swatch.width + swatch.gap);
     }
 
@@ -58,7 +66,7 @@ const running = () => {
 };
 
 const drawPalleteSwatches = ({ x, y, color, borderColor }) => {
-    r.DrawRectangleRounded({ x, y, width: 65, height: 65 }, 0.2, 100, color);
+    r.DrawRectangleRounded({ x, y, width: swatch.width, height: swatch.height }, swatch.roundness, swatch.segments, color);
     r.DrawRectangleRoundedLines({ x, y, width: 65, height: 65 }, 0.2, 100, 2, borderColor);
 };
 
